@@ -1,5 +1,7 @@
 # MedInsight AI - Premium Medical Analytics Dashboard
 
+![Demo](docs/demo.gif)
+
 ## Problem Statement
 Patients receive medical reports (PDF format) that are difficult to interpret. This system extracts key medical parameters, compares them with reference ranges, detects abnormalities, calculates health risk scores, and generates simplified AI explanations for patients.
 
