@@ -1,163 +1,137 @@
-# MedInsight AI - Premium Medical Analytics Dashboard
+<div align="center">
 
-![Demo](docs/demo.gif)
+# MedInsight AI
 
-## Problem Statement
-Patients receive medical reports (PDF format) that are difficult to interpret. This system extracts key medical parameters, compares them with reference ranges, detects abnormalities, calculates health risk scores, and generates simplified AI explanations for patients.
+**Your lab report, in words you would use.**
 
-## 🚀 What's New - Premium SaaS Upgrade
+Upload the PDF from your lab. Each result is placed on the range your lab printed and explained in a sentence or two.
 
-Transformed from MVP to a **premium medical analytics dashboard** with:
+[![CI](https://github.com/saipraveen-k/medinsight-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/saipraveen-k/medinsight-ai/actions/workflows/ci.yml)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 
-### 🎯 **Enhanced Risk Visualization**
-- **Animated radial progress gauge** with smooth fill animations
-- **Color-coded risk mapping** (Green/Yellow/Red for risk levels)
-- **AI confidence indicators** with percentage display
-- **Category-based risk cards** with progress bars
+<img src="docs/demo.gif" alt="Uploading a metabolic panel and reading the explained results" width="860">
 
-### 📊 **Professional UI/UX**
-- **Dark healthcare theme** with modern glass effects
-- **Micro-interactions** with Framer Motion animations
-- **Step-based loading experience** with progress indicators
-- **Hospital-grade PDF export** with professional medical report styling
+</div>
 
-### 🧠 **AI Insights Panel**
-- **Structured accordion panels** for organized information
-- **Collapsible sections** for clinical notes and recommendations
-- **Category-grouped medical parameters** with duplicate handling
-- **Trust indicators** and medical disclaimers
+## What it does
 
-### 📥 **PDF Export Feature**
-- **Professional medical report** generation
-- **Complete analysis export** with risk scores and AI insights
-- **Hospital-grade document** styling and formatting
-- **One-click download** with loading states and toast notifications
+- **Reads the report the way a person does.** Test, result, unit and range are read row by row, so a number in the range column is never mistaken for a result.
+- **Uses your lab's own range.** Labs differ, so the printed range wins. A typical adult range is used only when none is printed, and it is labelled as such.
+- **Shows its source.** Every explanation quotes the line of the report it came from.
+- **Prepares you for the appointment.** You get questions to ask and a PDF summary to bring along.
+- **Works without an AI key.** Explanations are written by hand for each test. An OpenAI summary is optional and off by default.
 
-## Tech Stack
-- **Frontend**: Next.js 14 + Tailwind + shadcn/ui + Framer Motion + Recharts
-- **Backend**: FastAPI + Python + ReportLab (PDF generation)
-- **AI**: LangChain + OpenAI/Gemini
-- **Data**: pdfplumber + Pandas
-- **Charts**: Recharts with custom visualizations
-- **Database**: SQLite
-- **UI Components**: Custom premium components (RiskGauge, CategoryCards, AIInsights)
-- **Animations**: Framer Motion with micro-interactions
+It recognises 49 tests across blood count, sugar, cholesterol, kidney, liver, electrolytes, thyroid, vitamins and inflammation.
 
-## Quick Start
+## Run it
 
-### Prerequisites
-- Node.js 18+
-- Python 3.9+
-- OpenAI API key (for backend default). Optional: per-browser key via UI.
+With Docker:
 
-### Installation
-
-#### Backend
 ```bash
-cd backend
-pip install -r requirements.txt
-
-# create .env from example if needed
-cp .env.example .env
-
-# add your default OpenAI key in .env (used when UI key is empty)
-# OPENAI_API_KEY=your_openai_api_key_here
-
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+git clone https://github.com/saipraveen-k/medinsight-ai.git
+cd medinsight-ai
+docker compose up --build
 ```
 
-#### Frontend
+Open http://localhost:3000. No report to hand? The home page has three samples.
+
+<details>
+<summary>Without Docker (Python 3.12 and Node 22)</summary>
+
+```bash
+cd backend
+pip install -r requirements-dev.txt
+uvicorn app.main:app --reload
+```
+
+In a second terminal:
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-Then open `http://localhost:3000` and:
+</details>
 
-### Network Access (like Streamlit)
-For access from other devices on your network:
-- **Frontend**: http://YOUR_IP:3000  
-- **Backend API**: http://YOUR_IP:8000
-- **API Docs**: http://YOUR_IP:8000/docs
+## How it works
 
-Find your IP with `ipconfig` (Windows) or `ifconfig` (Mac/Linux)
-
-- Go to the **Upload** page
-- (Optional) Paste an OpenAI API key in the field at the top of the card – this key is stored only in your browser and overrides the backend `.env` key for that browser
-- Drag-and-drop a **PDF file (max 10MB)** and wait for analysis
-
-## Features
-
-### 🏥 **Core Medical Analysis**
-- 📄 PDF medical report upload and processing (max 10MB)
-- 🧠 AI-powered medical parameter extraction with high accuracy
-- 📊 Advanced risk scoring (0–100 scale) with category breakdowns
-- 💡 Patient-friendly AI explanations with clinical insights
-- 📈 Interactive visualizations and animated charts
-
-### 🎨 **Premium Dashboard Experience**
-- 🌟 **Animated Risk Gauge**: Radial progress with color-coded risk levels
-- 📋 **Category Cards**: Interactive risk breakdown by medical category
-- 🧩 **Parameter Grouping**: Organized by category with duplicate handling
-- ✨ **Micro-interactions**: Smooth animations and hover effects
-- � **Fully Responsive**: Mobile-optimized premium interface
-
-### 📥 **Professional Export**
-- 📄 **Hospital-Grade PDF**: Professional medical report styling
-- 📊 **Complete Analysis**: Risk scores, findings, and AI insights
-- 🔒 **Secure Processing**: No permanent storage, privacy-focused
-- ⚡ **One-Click Download**: Fast generation with progress indicators
-
-### 🔒 **Trust & Safety**
-- �️ **Medical Disclaimer**: Clinical decision-support labeling
-- 🔐 **Privacy First**: Secure processing with no data retention
-- ⚕️ **Professional Standards**: Healthcare-grade UI/UX design
-- 📋 **Transparent AI**: Explainable insights with confidence scores
-
-Backend persists each analysis JSON to `backend/storage/processed/{upload_id}.json` so
-`/api/analysis/{upload_id}` remains stable for demo and page refresh.
-
-## Architecture
-```
-Frontend (Next.js + Premium Components)
-    ↔ Backend (FastAPI + PDF Generation)
-        ↔ AI Services (LangChain + OpenAI/Gemini)
-            ↔ Medical Analysis (PDF Processing + Risk Scoring)
+```mermaid
+flowchart LR
+    A[Lab PDF] --> B[Extractor<br/>rows to results]
+    B --> C[Scorer<br/>distance from range]
+    C --> D[Insights<br/>plain words, questions]
+    D --> E[Web page]
+    D --> F[PDF summary]
+    G[(Catalogue<br/>names, ranges, wording)] --> B
+    G --> C
+    G --> D
 ```
 
-### 🏗️ **Component Architecture**
-- **RiskGauge**: Animated radial progress component
-- **CategoryCards**: Interactive risk category display
-- **AIInsights**: Structured accordion panels
-- **MedicalParameters**: Grouped parameter display
-- **LoadingStepper**: Step-based progress indicator
-- **ToastContainer**: Notification system
-- **PDFGenerator**: Professional report generation
+| Part | File |
+|---|---|
+| Tests it knows, with their wording | [`catalog.py`](backend/app/services/catalog.py) |
+| Reading rows, ranges and `<` / `>` results | [`extractor.py`](backend/app/services/extractor.py) |
+| Ordering results | [`scorer.py`](backend/app/services/scorer.py) |
+| Headline, questions, optional AI summary | [`insights.py`](backend/app/services/insights.py) |
+| The range strip | [`range-strip.tsx`](frontend/src/components/range-strip.tsx) |
 
-## Disclaimer
-This is a clinical decision-support tool and does not replace professional medical advice.
+### How results are ordered
 
-## 🏆 **Hackathon Impact**
+Each result outside its range gets points for how far outside it is, compared with the width of the range:
 
-### **Investor-Ready Features**
-- ✅ **SaaS-Level Polish**: Premium medical analytics dashboard
-- ✅ **Professional Design**: Healthcare-grade UI/UX
-- ✅ **Complete Feature Set**: End-to-end medical analysis workflow
-- ✅ **Export Capability**: Professional PDF report generation
-- ✅ **Trust Elements**: Medical disclaimers and privacy indicators
+| Distance past the limit | Points |
+|---|---|
+| Up to a quarter of the range | 4 |
+| Up to three quarters | 10 |
+| Further | 20 |
 
-### **Technical Excellence**
-- 🚀 **Modern Stack**: Next.js 14, FastAPI, Framer Motion
-- 🎨 **Design System**: Consistent spacing, colors, and interactions
-- 📊 **Data Visualization**: Custom charts and risk gauges
-- 🔧 **Scalable Architecture**: Modular components and services
-- 🧪 **Quality Code**: TypeScript, proper error handling, responsive design
+Points are added up and capped at 100. A result that is low where low is harmless, such as ALT, adds nothing. A few tests, such as potassium and glucose, also have limits at which the page asks you to contact a doctor today.
 
-## License
-All rights reservered by team Bit Brothers
----
+**This is a reading aid, not a validated medical risk model.**
 
-**© 2026 MedInsight AI. All rights reserved made by BIT BROTHERS.**
+## Privacy
 
-*Clinical decision-support tool • Not a replacement for professional medical advice*
+- PDFs are read in memory and never written to disk.
+- Results are kept in memory for an hour, or until you delete them.
+- Names, ages and filenames from the report are not kept.
+- If you set `MEDINSIGHT_OPENAI_API_KEY`, test names and numbers are sent to OpenAI. Nothing else is.
+
+There are no accounts: anyone with a result's link can open it until it expires. Use HTTPS if you host this.
+
+## Known limits
+
+- Scans and photos are not supported, because there is no text to read.
+- Each result must be on one line with its name. Unusual layouts can be missed.
+- Tests it does not recognise are left out, so keep the original report.
+- Typical ranges are for adults and do not account for sex, age or pregnancy.
+
+## API
+
+| Method | Path | |
+|---|---|---|
+| `POST` | `/api/analyses` | Upload a PDF as `file`, get the analysis |
+| `GET` | `/api/analyses/{id}` | Read it again |
+| `GET` | `/api/analyses/{id}/report.pdf` | Download the summary |
+| `DELETE` | `/api/analyses/{id}` | Forget it now |
+
+Interactive docs are at `/docs` on the backend. Settings are in [`backend/.env.example`](backend/.env.example).
+
+## Contributing
+
+The easiest way to help is to add a test to [`catalog.py`](backend/app/services/catalog.py), or a row your lab prints that is not read correctly to [`test_extractor.py`](backend/tests/test_extractor.py). **Remove personal details first, and never commit a real report.**
+
+```bash
+cd backend && ruff check . && pytest
+cd frontend && npm run typecheck && npm test
+```
+
+If you change extraction or wording, run `python -m scripts.build_samples` in `backend` to refresh the bundled samples.
+
+## Team
+
+Built by Team Bit Brothers: [saipraveen-k](https://github.com/saipraveen-k), [DhananiPavan](https://github.com/DhananiPavan) and [thumuganesh2028](https://github.com/thumuganesh2028). All rights reserved.
+
+> MedInsight explains numbers. It does not diagnose and does not replace a clinician.

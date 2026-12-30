@@ -1,40 +1,12 @@
-
-
-
-# Use lightweight Python image
-FROM python:3.11-slim
-
-# Set working directory
+FROM python:3.12-slim
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 WORKDIR /app
-
-# Install system dependencies for PDF/Image processing
-RUN apt-get update && apt-get install -y \
-    gcc \
-    wget \
-    libjpeg-dev \
-    libfreetype6-dev \
-    zlib1g-dev \
-    libssl-dev \
-    && rm -rf /var/lib/apt/lists/*
-
-# Copy only requirements first (for caching)
 COPY requirements.txt .
-
-# Install Python dependencies
 RUN pip install --no-cache-dir -r requirements.txt
-
-# Create non-root user (security best practice)
-RUN useradd -m appuser
-
-# Copy project files
-COPY . .
-
-# Create storage directory and fix permissions
-RUN mkdir -p storage && chown -R appuser:appuser /app
+COPY app ./app
+RUN useradd --no-create-home appuser
 USER appuser
-
-# Expose app port
 EXPOSE 8000
-
-# Start FastAPI app (production mode - no reload)
+HEALTHCHECK --interval=10s --timeout=3s --start-period=10s CMD python -c "import urllib.request as u; u.urlopen('http://localhost:8000/health')"
+# One worker on purpose: results are held in that process's memory.
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
