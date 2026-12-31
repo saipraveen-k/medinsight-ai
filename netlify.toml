@@ -1,9 +1,11 @@
-# Set BACKEND_URL in the site settings.
+# The live site is on Vercel. The Netlify address forwards there, because Netlify
+# stops uploads at about 4.5 MB and the page accepts reports up to 10 MB.
 [build]
-  base = "frontend"
-  command = "npm run build"
-  publish = ".next"
+  command = "echo Forwarding only, nothing to build"
+  publish = "frontend/public"
 
-# Serves the pages. Without it, Netlify publishes the raw build files and every page is a 404.
-[[plugins]]
-  package = "@netlify/plugin-nextjs"
+[[redirects]]
+  from = "/*"
+  to = "https://medinsight-ai.vercel.app/:splat"
+  status = 302
+  force = true
