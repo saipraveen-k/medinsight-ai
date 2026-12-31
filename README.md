@@ -13,6 +13,8 @@ Upload the PDF from your lab. Each result is placed on the range your lab printe
 
 <img src="docs/demo.gif" alt="Uploading a metabolic panel and reading the explained results" width="860">
 
+**[Open the live site](https://medinsight-ai.vercel.app)**
+
 </div>
 
 ## What it does
@@ -56,6 +58,17 @@ npm run dev
 
 </details>
 
+## Host it
+
+The live site runs the frontend on Vercel and the backend on Render's free plan.
+
+| Part | Folder | Settings |
+|---|---|---|
+| Backend | `backend` | Start: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, with one worker because results are held in memory |
+| Frontend | `frontend` | `BACKEND_URL` set to the backend's address. It is read at build time, so rebuild after changing it |
+
+A free backend sleeps when nobody uses it. The page wakes it on load, but the first report after a quiet spell can take a minute.
+
 ## How it works
 
 ```mermaid
@@ -95,7 +108,7 @@ Points are added up and capped at 100. A result that is low where low is harmles
 ## Privacy
 
 - PDFs are read in memory and never written to disk.
-- Results are kept in memory for an hour, or until you delete them.
+- Results are kept in memory for up to an hour, or until you delete them. A restart clears them sooner.
 - Names, ages and filenames from the report are not kept.
 - If you set `MEDINSIGHT_OPENAI_API_KEY`, test names and numbers are sent to OpenAI. Nothing else is.
 
@@ -104,6 +117,7 @@ There are no accounts: anyone with a result's link can open it until it expires.
 ## Known limits
 
 - Scans and photos are not supported, because there is no text to read.
+- PDFs can be up to 10 MB and 20 pages.
 - Each result must be on one line with its name. Unusual layouts can be missed.
 - Tests it does not recognise are left out, so keep the original report.
 - Typical ranges are for adults and do not account for sex, age or pregnancy.

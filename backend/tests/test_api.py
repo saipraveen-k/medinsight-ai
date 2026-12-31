@@ -1,10 +1,13 @@
+import io
 import json
+import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
 from openai import OpenAIError
+from reportlab.pdfgen import canvas
 
 from app import main
 from app.config import Settings
@@ -54,6 +57,41 @@ def test_nothing_is_written_to_disk(tmp_path, monkeypatch):
 def test_bad_files(data, status):
     response = upload(data)
     assert response.status_code == status and isinstance(response.json()["detail"], str)
+
+
+def test_large_uploads_stay_in_memory(monkeypatch):
+    def refuse(self):
+        raise AssertionError("the upload was written to disk")
+
+    monkeypatch.setattr(tempfile.SpooledTemporaryFile, "rollover", refuse)
+    assert upload(b"%PDF-1.4 broken" + b"0" * (9 * 1024 * 1024)).status_code == 422
+    assert upload(b"%PDF-" + b"0" * (30 * 1024 * 1024)).status_code == 413
+
+
+def test_oversized_upload_stops_early():
+    sent = 0
+
+    def endless():
+        nonlocal sent
+        yield b'--x\r\nContent-Disposition: form-data; name="file"; filename="a.pdf"\r\n\r\n%PDF-'
+        while sent < 40:
+            sent += 1
+            yield b"0" * (1024 * 1024)
+
+    response = client.post("/api/analyses", content=endless(), headers={"content-type": "multipart/form-data; boundary=x"})
+    assert response.status_code == 413 and response.json()["detail"] == "This file is larger than 10 MB."
+
+
+def test_too_many_pages(monkeypatch):
+    monkeypatch.setattr(main.settings, "max_pages", 2)
+    buffer = io.BytesIO()
+    pdf = canvas.Canvas(buffer)
+    for _ in range(3):
+        pdf.drawString(72, 720, "Glucose 99 mg/dL 70 - 99")
+        pdf.showPage()
+    pdf.save()
+    response = upload(buffer.getvalue())
+    assert response.status_code == 413 and "more than 2 pages" in response.json()["detail"]
 
 
 def fake_openai(monkeypatch, reply):
