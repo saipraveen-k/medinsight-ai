@@ -24,6 +24,10 @@ class NoText(Exception):
     """The PDF has no text layer, for example a scan or photo."""
 
 
+class TooManyPages(Exception):
+    """The PDF is longer than the server is set to read."""
+
+
 _NUM = r"\d[\d,]*(?:\.\d+)?"
 _RESULT = re.compile(rf"(?:^|[\s:])(?P<flag>[HL](?=[\s\d<>]))?\s*(?P<op>[<>])?\s*(?P<value>{_NUM})(?=\s|$|[%a-zA-Zµμ/*])")
 _BETWEEN = re.compile(rf"({_NUM})\s*(?:-|–|—|to)\s*({_NUM})(?![\d/])")
@@ -33,10 +37,16 @@ _NAME_NOISE = re.compile(r"\b(serum|plasma|whole blood|microscopic|automated|cal
 _RATIO_UNIT = re.compile(r"^(micro\s+\S+|\S+)", re.I)
 
 
-def read_pdf(data: bytes) -> str:
+def read_pdf(data: bytes, max_pages: int | None = None) -> str:
     try:
         with pdfplumber.open(io.BytesIO(data)) as pdf:
-            text = "\n".join(page.extract_text() or "" for page in pdf.pages)
+            if max_pages and len(pdf.pages) > max_pages:
+                raise TooManyPages
+            lines = []
+            for page in pdf.pages:
+                lines.append(page.extract_text() or "")
+                page.close()  # frees the page, so a long report does not fill the memory
+            text = "\n".join(lines)
     except (PDFSyntaxError, PdfminerException, ValueError) as exc:
         raise UnreadablePDF from exc
     if not text.strip():

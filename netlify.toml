@@ -1,0 +1,5 @@
+# Set BACKEND_URL in the site settings.
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = ".next"

@@ -1,3 +1,4 @@
+import asyncio
 import uuid
 from datetime import UTC, datetime
 
@@ -10,11 +11,14 @@ from app.models.medical import Analysis
 from app.services import extractor, insights, scorer
 from app.services.pdf_report import build_report
 from app.store import Store
+from app.upload_limit import UploadLimit
 
 app = FastAPI(title="MedInsight AI", description="Reads lab-report PDFs and explains them in plain words.", version="2.0.0")
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST", "DELETE"], allow_headers=["*"])
+app.add_middleware(UploadLimit, max_file_mb=settings.max_file_mb)
 
 store = Store(settings.keep_minutes * 60, settings.max_stored)
+reading = asyncio.Semaphore(settings.max_reading)
 
 
 def analyse_text(text: str) -> Analysis:
@@ -47,9 +51,12 @@ async def create_analysis(file: UploadFile = File(...)) -> Analysis:
     if b"%PDF-" not in data[:1024]:
         raise HTTPException(415, "This file is not a PDF.")
     try:
-        text = await run_in_threadpool(extractor.read_pdf, data)
+        async with reading:
+            text = await run_in_threadpool(extractor.read_pdf, data, settings.max_pages)
     except extractor.UnreadablePDF as exc:
         raise HTTPException(422, "This PDF is damaged or password-protected, so we could not open it.") from exc
+    except extractor.TooManyPages as exc:
+        raise HTTPException(413, f"This PDF has more than {settings.max_pages} pages. Upload only the pages with lab results.") from exc
     except extractor.NoText as exc:
         raise HTTPException(422, "This PDF is a scan or photo with no readable text. Try the original from your lab.") from exc
 

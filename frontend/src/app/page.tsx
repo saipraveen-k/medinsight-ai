@@ -32,7 +32,7 @@ export default function Home() {
       <section className="facts">
         <div>
           <h2>What happens to your file</h2>
-          <p>It is read in memory and never saved to disk. The results are forgotten after an hour, or as soon as you delete them.</p>
+          <p>It is read in memory and never saved to disk. The results are forgotten within an hour, or as soon as you delete them.</p>
           <p>Your name and other details on the report are not kept. If the person running this site has turned on AI summaries, your test names and numbers are sent to OpenAI.</p>
         </div>
         <div>
