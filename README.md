@@ -64,7 +64,7 @@ The live site runs the frontend on Vercel and the backend on Render's free plan.
 
 | Part | Folder | Settings |
 |---|---|---|
-| Backend | `backend` | Start: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, with one worker because results are held in memory |
+| Backend | `backend` | Start: `uvicorn app.main:app --host 0.0.0.0 --port $PORT --no-access-log`. Keep one worker, because results are held in memory. Access logs would record visitors' addresses next to their result links |
 | Frontend | `frontend` | `BACKEND_URL` set to the backend's address. It is read at build time, so rebuild after changing it |
 
 A free backend sleeps when nobody uses it. The page wakes it on load, but the first report after a quiet spell can take a minute.
