@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     max_stored: int = 500
     # Off by default. When set, test names and numbers (nothing else) are sent to OpenAI for the summary.
     openai_api_key: str = ""
-    openai_model: str = "gpt-4o-mini"
+    openai_model: str = "gpt-6-luna"
 
 
 settings = Settings()
